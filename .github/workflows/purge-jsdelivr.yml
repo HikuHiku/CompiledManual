@@ -1,0 +1,28 @@
+name: Purge jsDelivr Cache
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:  # 允许在 GitHub 网页端手动点击运行测试
+
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 等待元数据同步
+        run: sleep 180  # 延迟 3 分钟，避免 jsDelivr 内部缓存未更新导致拉回旧文件
+
+      - name: 刷新 jsDelivr 缓存
+        run: |
+          FILES=(
+            "ManualDirect.srs"
+            "ManualGlobal.srs"
+            "ManualReject.srs"
+          )
+
+          for file in "${FILES[@]}"; do
+            echo "正在刷新: $file"
+            curl -s "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/$file"
+            echo ""
+          done
